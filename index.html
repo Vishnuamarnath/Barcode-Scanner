@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mobile Barcode Scanner</title>
+    <script
+      src="https://unpkg.com/html5-qrcode"
+      type="text/javascript"
+    ></script>
+    <style>
+      body {
+        font-family: sans-serif;
+        background: #f4f4f4;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 20px;
+        margin: 0;
+      }
+
+      button {
+        padding: 12px 24px;
+        font-size: 16px;
+        background-color: #007bff;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        cursor: pointer;
+        width: 80%;
+      }
+
+      #reader {
+        width: 100%;
+        max-width: 300px;
+        aspect-ratio: 1;
+        margin: auto;
+        display: none;
+      }
+
+      #result {
+        margin-top: 20px;
+        font-size: 18px;
+        text-align: center;
+        color: green;
+        word-wrap: break-word;
+      }
+    </style>
+  </head>
+  <body>
+    <button onclick="startScan()">📷 Scan</button>
+    <div id="reader"></div>
+    <div id="result"></div>
+
+    <script>
+      const html5QrCode = new Html5Qrcode("reader");
+
+      function startScan() {
+        const readerElem = document.getElementById("reader");
+        readerElem.style.display = "block";
+        document.getElementById("result").innerText = "";
+
+        html5QrCode
+          .start(
+            { facingMode: "environment" }, // back camera
+            {
+              fps: 10,
+              qrbox: { width: 250, height: 250 },
+            },
+            (decodedText) => {
+              document.getElementById(
+                "result"
+              ).innerText = `Scanned: ${decodedText}`;
+              html5QrCode.stop().then(() => {
+                readerElem.style.display = "none";
+              });
+            },
+            (errorMessage) => {
+              // Optional: console.log("Scan error:", errorMessage);
+            }
+          )
+          .catch((err) => {
+            document.getElementById("result").innerText =
+              "Camera access failed.";
+            console.error("Camera error:", err);
+          });
+      }
+    </script>
+  </body>
+</html>
